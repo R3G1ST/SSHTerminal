@@ -27,7 +27,6 @@ public partial class TerminalControl : UserControl
     {
         InitializeComponent();
         Focusable = true;
-        Focus();
 
         _renderTimer = new DispatcherTimer
         {
@@ -40,9 +39,8 @@ public partial class TerminalControl : UserControl
         };
         _renderTimer.Start();
 
-        PreviewKeyDown += OnPreviewKeyDown;
-        PreviewTextInput += OnPreviewTextInput;
-        MouseWheel += OnMouseWheel;
+        Loaded += (s, e) => Focus();
+        MouseLeftButtonDown += (s, e) => Focus();
     }
 
     public void SetFont(string fontFamily, int fontSize)
@@ -51,7 +49,7 @@ public partial class TerminalControl : UserControl
         TerminalText.FontSize = fontSize;
     }
 
-    private void OnPreviewKeyDown(object sender, KeyEventArgs e)
+    private void Grid_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         e.Handled = true;
 
@@ -68,15 +66,15 @@ public partial class TerminalControl : UserControl
                 break;
 
             case Key.Back:
-                if (_currentLine.Length > 0)
+                if (_currentLine.Length > 0 && _cursorX > 0)
                 {
-                    _currentLine.Remove(_currentLine.Length - 1, 1);
-                    _cursorX = Math.Max(0, _cursorX - 1);
+                    _currentLine.Remove(_cursorX - 1, 1);
+                    _cursorX--;
                 }
                 break;
 
             case Key.Delete:
-                if (_currentLine.Length > _cursorX)
+                if (_cursorX < _currentLine.Length)
                 {
                     _currentLine.Remove(_cursorX, 1);
                 }
@@ -136,8 +134,42 @@ public partial class TerminalControl : UserControl
             case Key.F11: KeyPressed?.Invoke("F11"); break;
             case Key.F12: KeyPressed?.Invoke("F12"); break;
 
+            case Key.C:
+                if (Keyboard.Modifiers == ModifierKeys.Control)
+                {
+                    if (TerminalText.SelectionLength > 0)
+                        Clipboard.SetText(TerminalText.SelectedText);
+                    else
+                        KeyPressed?.Invoke("Ctrl+C");
+                }
+                break;
+
+            case Key.V:
+                if (Keyboard.Modifiers == ModifierKeys.Control)
+                {
+                    if (Clipboard.ContainsText())
+                    {
+                        var text = Clipboard.GetText();
+                        _currentLine.Insert(_cursorX, text);
+                        _cursorX += text.Length;
+                        CommandSent?.Invoke(text);
+                    }
+                }
+                break;
+
+            case Key.A:
+                if (Keyboard.Modifiers == ModifierKeys.Control)
+                {
+                    TerminalText.SelectAll();
+                }
+                else
+                {
+                    goto default;
+                }
+                break;
+
             default:
-                if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+                if (Keyboard.Modifiers == ModifierKeys.Control)
                 {
                     var key = e.Key.ToString();
                     if (key.StartsWith("Key"))
@@ -150,7 +182,7 @@ public partial class TerminalControl : UserControl
         RenderTerminal();
     }
 
-    private void OnPreviewTextInput(object sender, TextCompositionEventArgs e)
+    private void Grid_PreviewTextInput(object sender, TextCompositionEventArgs e)
     {
         if (e.Text.Length > 0)
         {
@@ -159,13 +191,6 @@ public partial class TerminalControl : UserControl
             RenderTerminal();
         }
         e.Handled = true;
-    }
-
-    private void OnMouseWheel(object sender, MouseWheelEventArgs e)
-    {
-        var scrollOffset = e.Delta > 0 ? -3 : 3;
-        TerminalScrollViewer.ScrollToVerticalOffset(
-            TerminalScrollViewer.VerticalOffset + scrollOffset);
     }
 
     private void ReplaceCurrentLine(string text)
@@ -235,13 +260,10 @@ public partial class TerminalControl : UserControl
         return Regex.Replace(text, @"\x1b\[[0-9;]*[a-zA-Z]", "");
     }
 
-    #region Context Menu
     private void Copy_Click(object sender, RoutedEventArgs e)
     {
         if (TerminalText.SelectionLength > 0)
-        {
             Clipboard.SetText(TerminalText.SelectedText);
-        }
     }
 
     private void Paste_Click(object sender, RoutedEventArgs e)
@@ -265,7 +287,6 @@ public partial class TerminalControl : UserControl
     {
         ClearTerminal();
     }
-    #endregion
 }
 
 public class TerminalLine

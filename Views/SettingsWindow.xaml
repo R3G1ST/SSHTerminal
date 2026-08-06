@@ -7,64 +7,6 @@
         Background="#0A0A12"
         ResizeMode="NoResize">
 
-    <Window.Resources>
-        <Style x:Key="SettingsLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#00FF88"/>
-            <Setter Property="FontFamily" Value="Cascadia Code, Consolas"/>
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-        </Style>
-
-        <Style x:Key="SettingsTextBox" TargetType="TextBox">
-            <Setter Property="Background" Value="#0D0D1A"/>
-            <Setter Property="Foreground" Value="#E0E0E0"/>
-            <Setter Property="BorderBrush" Value="#1A1A2E"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="FontFamily" Value="Cascadia Code, Consolas"/>
-            <Setter Property="FontSize" Value="13"/>
-        </Style>
-
-        <Style x:Key="SettingsComboBox" TargetType="ComboBox">
-            <Setter Property="Background" Value="#0D0D1A"/>
-            <Setter Property="Foreground" Value="#E0E0E0"/>
-            <Setter Property="BorderBrush" Value="#1A1A2E"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="FontFamily" Value="Cascadia Code, Consolas"/>
-            <Setter Property="FontSize" Value="13"/>
-        </Style>
-
-        <Style x:Key="SettingsButton" TargetType="Button">
-            <Setter Property="Background" Value="#00FF88"/>
-            <Setter Property="Foreground" Value="#0A0A12"/>
-            <Setter Property="FontFamily" Value="Cascadia Code, Consolas"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Padding" Value="20,10"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border"
-                                Background="{TemplateBinding Background}"
-                                CornerRadius="8"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#00CC6E"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </Window.Resources>
-
     <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -82,34 +24,30 @@
         </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0" Text="Settings" FontSize="22" FontWeight="Bold"
-                   Foreground="White" FontFamily="Cascadia Code, Consolas"/>
+                   Foreground="White"/>
 
-        <!-- Font -->
         <StackPanel Grid.Row="2">
-            <TextBlock Text="TERMINAL FONT" Style="{StaticResource SettingsLabel}"/>
+            <TextBlock Text="TERMINAL FONT" Foreground="#00FF88" FontWeight="SemiBold" FontSize="11" Margin="0,0,0,6"/>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="2*"/>
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="1*"/>
                 </Grid.ColumnDefinitions>
-                <ComboBox x:Name="FontCombo" Grid.Column="0"
-                          Style="{StaticResource SettingsComboBox}">
+                <ComboBox x:Name="FontCombo" Grid.Column="0">
                     <ComboBoxItem Content="Cascadia Code" IsSelected="True"/>
                     <ComboBoxItem Content="Consolas"/>
                     <ComboBoxItem Content="Fira Code"/>
                     <ComboBoxItem Content="JetBrains Mono"/>
                     <ComboBoxItem Content="Courier New"/>
                 </ComboBox>
-                <TextBox x:Name="FontSizeBox" Grid.Column="2"
-                         Style="{StaticResource SettingsTextBox}" Text="14"/>
+                <TextBox x:Name="FontSizeBox" Grid.Column="2" Text="14"/>
             </Grid>
         </StackPanel>
 
-        <!-- Shell -->
         <StackPanel Grid.Row="4">
-            <TextBlock Text="DEFAULT SHELL" Style="{StaticResource SettingsLabel}"/>
-            <ComboBox x:Name="ShellCombo" Style="{StaticResource SettingsComboBox}">
+            <TextBlock Text="DEFAULT SHELL" Foreground="#00FF88" FontWeight="SemiBold" FontSize="11" Margin="0,0,0,6"/>
+            <ComboBox x:Name="ShellCombo">
                 <ComboBoxItem Content="/bin/bash" IsSelected="True"/>
                 <ComboBoxItem Content="/bin/zsh"/>
                 <ComboBoxItem Content="/bin/sh"/>
@@ -117,9 +55,8 @@
             </ComboBox>
         </StackPanel>
 
-        <!-- Terminal Size -->
         <StackPanel Grid.Row="6">
-            <TextBlock Text="TERMINAL SIZE" Style="{StaticResource SettingsLabel}"/>
+            <TextBlock Text="TERMINAL SIZE" Foreground="#00FF88" FontWeight="SemiBold" FontSize="11" Margin="0,0,0,6"/>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -127,29 +64,26 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="Width" Foreground="#888" FontFamily="Cascadia Code, Consolas" FontSize="10"/>
-                    <TextBox x:Name="WidthBox" Style="{StaticResource SettingsTextBox}" Text="120"/>
+                    <TextBlock Text="Width" Foreground="#555" FontSize="10" Margin="0,0,0,4"/>
+                    <TextBox x:Name="WidthBox" Text="120"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2">
-                    <TextBlock Text="Height" Foreground="#888" FontFamily="Cascadia Code, Consolas" FontSize="10"/>
-                    <TextBox x:Name="HeightBox" Style="{StaticResource SettingsTextBox}" Text="40"/>
+                    <TextBlock Text="Height" Foreground="#555" FontSize="10" Margin="0,0,0,4"/>
+                    <TextBox x:Name="HeightBox" Text="40"/>
                 </StackPanel>
             </Grid>
         </StackPanel>
 
-        <!-- Scrollback -->
         <StackPanel Grid.Row="8">
-            <TextBlock Text="SCROLLBACK LINES" Style="{StaticResource SettingsLabel}"/>
-            <TextBox x:Name="ScrollBackBox" Style="{StaticResource SettingsTextBox}" Text="10000"/>
+            <TextBlock Text="SCROLLBACK LINES" Foreground="#00FF88" FontWeight="SemiBold" FontSize="11" Margin="0,0,0,6"/>
+            <TextBox x:Name="ScrollBackBox" Text="10000"/>
         </StackPanel>
 
-        <!-- Buttons -->
         <StackPanel Grid.Row="11" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="Cancel" Style="{StaticResource SettingsButton}"
-                    Background="#1A1A2E" Foreground="#888"
-                    Click="Cancel_Click" Margin="0,0,12,0"/>
-            <Button Content="Save" Style="{StaticResource SettingsButton}"
-                    Click="Save_Click"/>
+            <Button Content="Cancel" Click="Cancel_Click" Margin="0,0,12,0"
+                    Background="#1A1A2E" Foreground="#888"/>
+            <Button Content="Save" Click="Save_Click"
+                    Background="#00FF88" Foreground="#0A0A12" FontWeight="Bold"/>
         </StackPanel>
     </Grid>
 </Window>

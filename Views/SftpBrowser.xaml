@@ -6,39 +6,6 @@
         WindowStartupLocation="CenterOwner"
         Background="#0A0A12">
 
-    <Window.Resources>
-        <Style x:Key="SftpButton" TargetType="Button">
-            <Setter Property="Background" Value="#1A1A2E"/>
-            <Setter Property="Foreground" Value="#00FF88"/>
-            <Setter Property="FontFamily" Value="Cascadia Code, Consolas"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Padding" Value="10,6"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#252540"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border"
-                                Background="{TemplateBinding Background}"
-                                CornerRadius="6"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#252540"/>
-                                <Setter TargetName="border" Property="BorderBrush" Value="#00FF88"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </Window.Resources>
-
     <Grid Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -50,38 +17,23 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Header -->
         <StackPanel Grid.Row="0">
-            <TextBlock Text="SFTP Browser" FontSize="22" FontWeight="Bold"
-                       Foreground="White" FontFamily="Cascadia Code, Consolas"/>
-            <TextBlock x:Name="PathText" Text="/" FontSize="12" Foreground="#00FF88"
-                       FontFamily="Cascadia Code, Consolas" Margin="0,4,0,0"/>
+            <TextBlock Text="SFTP Browser" FontSize="22" FontWeight="Bold" Foreground="White"/>
+            <TextBlock x:Name="PathText" Text="/" FontSize="12" Foreground="#00FF88" Margin="0,4,0,0"/>
         </StackPanel>
 
-        <!-- Toolbar -->
         <StackPanel Grid.Row="2" Orientation="Horizontal">
-            <Button Content="&#x2190; Up" Style="{StaticResource SftpButton}" Click="Up_Click" Margin="0,0,6,0"/>
-            <Button Content="&#x21BB; Refresh" Style="{StaticResource SftpButton}" Click="Refresh_Click" Margin="0,0,6,0"/>
-            <Button Content="&#x2B07; Download" Style="{StaticResource SftpButton}" Click="Download_Click" Margin="0,0,6,0"/>
-            <Button Content="&#x2B06; Upload" Style="{StaticResource SftpButton}" Click="Upload_Click"/>
+            <Button Content="&#x2190; Up" Click="Up_Click" Margin="0,0,6,0" Padding="10,6"/>
+            <Button Content="&#x21BB; Refresh" Click="Refresh_Click" Margin="0,0,6,0" Padding="10,6"/>
+            <Button Content="&#x2B07; Download" Click="Download_Click" Margin="0,0,6,0" Padding="10,6"/>
+            <Button Content="&#x2B06; Upload" Click="Upload_Click" Padding="10,6"/>
         </StackPanel>
 
-        <!-- File List -->
         <DataGrid x:Name="FileGrid" Grid.Row="4"
-                  Background="#0D0D1A"
-                  Foreground="#E0E0E0"
-                  BorderBrush="#1A1A2E"
-                  BorderThickness="1"
-                  GridLinesVisibility="None"
-                  HeadersVisibility="Column"
                   AutoGenerateColumns="False"
                   IsReadOnly="True"
                   SelectionMode="Single"
                   CanUserAddRows="False"
-                  FontFamily="Cascadia Code, Consolas"
-                  FontSize="13"
-                  RowBackground="#0D0D1A"
-                  AlternatingRowBackground="#111122"
                   MouseDoubleClick="FileGrid_DoubleClick">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="50"/>
@@ -90,21 +42,9 @@
                 <DataGridTextColumn Header="Modified" Binding="{Binding Modified}" Width="150"/>
                 <DataGridTextColumn Header="Permissions" Binding="{Binding Permissions}" Width="110"/>
             </DataGrid.Columns>
-            <DataGrid.ColumnHeaderStyle>
-                <Style TargetType="DataGridColumnHeader">
-                    <Setter Property="Background" Value="#1A1A2E"/>
-                    <Setter Property="Foreground" Value="#00FF88"/>
-                    <Setter Property="FontFamily" Value="Cascadia Code, Consolas"/>
-                    <Setter Property="FontWeight" Value="Bold"/>
-                    <Setter Property="Padding" Value="10,8"/>
-                    <Setter Property="BorderThickness" Value="0,0,0,1"/>
-                    <Setter Property="BorderBrush" Value="#252540"/>
-                </Style>
-            </DataGrid.ColumnHeaderStyle>
         </DataGrid>
 
-        <!-- Status -->
         <TextBlock x:Name="StatusText" Grid.Row="6" Text="Ready"
-                   Foreground="#555" FontFamily="Cascadia Code, Consolas" FontSize="11"/>
+                   Foreground="#555" FontSize="11"/>
     </Grid>
 </Window>
