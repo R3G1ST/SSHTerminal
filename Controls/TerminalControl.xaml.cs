@@ -19,6 +19,7 @@ public partial class TerminalControl : UserControl
     private bool _cursorVisible = true;
     private readonly List<string> _commandHistory = new();
     private int _historyIndex = -1;
+    private string _prompt = "";
 
     public event Action<string>? CommandSent;
     public event Action<string>? KeyPressed;
@@ -26,21 +27,23 @@ public partial class TerminalControl : UserControl
     public TerminalControl()
     {
         InitializeComponent();
-        Focusable = true;
 
         _renderTimer = new DispatcherTimer
         {
-            Interval = TimeSpan.FromMilliseconds(500)
+            Interval = TimeSpan.FromMilliseconds(530)
         };
         _renderTimer.Tick += (s, e) =>
         {
             _cursorVisible = !_cursorVisible;
-            RenderTerminal();
+            UpdateDisplay();
         };
         _renderTimer.Start();
 
-        Loaded += (s, e) => Focus();
-        MouseLeftButtonDown += (s, e) => Focus();
+        Loaded += (s, e) =>
+        {
+            Focus();
+            UpdateDisplay();
+        };
     }
 
     public void SetFont(string fontFamily, int fontSize)
@@ -49,9 +52,26 @@ public partial class TerminalControl : UserControl
         TerminalText.FontSize = fontSize;
     }
 
-    private void Grid_PreviewKeyDown(object sender, KeyEventArgs e)
+    public void SetPrompt(string prompt)
+    {
+        _prompt = prompt;
+    }
+
+    private void FocusTerminal()
+    {
+        InputGrid.Focus();
+        Keyboard.Focus(InputGrid);
+    }
+
+    private void InputGrid_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        FocusTerminal();
+    }
+
+    private void InputGrid_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         e.Handled = true;
+        bool changed = false;
 
         switch (e.Key)
         {
@@ -59,10 +79,11 @@ public partial class TerminalControl : UserControl
                 var cmd = _currentLine.ToString();
                 _commandHistory.Add(cmd);
                 _historyIndex = _commandHistory.Count;
-                _lines.Add(new TerminalLine { Text = cmd, Type = LineType.Command });
+                _lines.Add(new TerminalLine { Text = _prompt + cmd, Type = LineType.Command });
                 _currentLine.Clear();
                 _cursorX = 0;
                 CommandSent?.Invoke(cmd);
+                changed = true;
                 break;
 
             case Key.Back:
@@ -70,6 +91,7 @@ public partial class TerminalControl : UserControl
                 {
                     _currentLine.Remove(_cursorX - 1, 1);
                     _cursorX--;
+                    changed = true;
                 }
                 break;
 
@@ -77,6 +99,7 @@ public partial class TerminalControl : UserControl
                 if (_cursorX < _currentLine.Length)
                 {
                     _currentLine.Remove(_cursorX, 1);
+                    changed = true;
                 }
                 break;
 
@@ -84,7 +107,8 @@ public partial class TerminalControl : UserControl
                 if (_historyIndex > 0)
                 {
                     _historyIndex--;
-                    ReplaceCurrentLine(_commandHistory[_historyIndex]);
+                    SetCurrentLine(_commandHistory[_historyIndex]);
+                    changed = true;
                 }
                 break;
 
@@ -92,33 +116,106 @@ public partial class TerminalControl : UserControl
                 if (_historyIndex < _commandHistory.Count - 1)
                 {
                     _historyIndex++;
-                    ReplaceCurrentLine(_commandHistory[_historyIndex]);
+                    SetCurrentLine(_commandHistory[_historyIndex]);
+                    changed = true;
                 }
                 else
                 {
                     _historyIndex = _commandHistory.Count;
-                    ReplaceCurrentLine("");
+                    SetCurrentLine("");
+                    changed = true;
                 }
                 break;
 
             case Key.Left:
-                _cursorX = Math.Max(0, _cursorX - 1);
+                if (_cursorX > 0) { _cursorX--; changed = true; }
                 break;
 
             case Key.Right:
-                _cursorX = Math.Min(_currentLine.Length, _cursorX + 1);
+                if (_cursorX < _currentLine.Length) { _cursorX++; changed = true; }
                 break;
 
             case Key.Home:
                 _cursorX = 0;
+                changed = true;
                 break;
 
             case Key.End:
                 _cursorX = _currentLine.Length;
+                changed = true;
                 break;
 
             case Key.Tab:
                 KeyPressed?.Invoke("Tab");
+                break;
+
+            case Key.C:
+                if (Keyboard.Modifiers == ModifierKeys.Control)
+                {
+                    // Copy selected text or send Ctrl+C
+                    KeyPressed?.Invoke("Ctrl+C");
+                }
+                break;
+
+            case Key.V:
+                if (Keyboard.Modifiers == ModifierKeys.Control)
+                {
+                    if (Clipboard.ContainsText())
+                    {
+                        var text = Clipboard.GetText();
+                        _currentLine.Insert(_cursorX, text);
+                        _cursorX += text.Length;
+                        CommandSent?.Invoke(text);
+                        changed = true;
+                    }
+                }
+                break;
+
+            case Key.A:
+                if (Keyboard.Modifiers == ModifierKeys.Control)
+                {
+                    _cursorX = 0;
+                    changed = true;
+                }
+                break;
+
+            case Key.E:
+                if (Keyboard.Modifiers == ModifierKeys.Control)
+                {
+                    _cursorX = _currentLine.Length;
+                    changed = true;
+                }
+                break;
+
+            case Key.K:
+                if (Keyboard.Modifiers == ModifierKeys.Control)
+                {
+                    if (_cursorX < _currentLine.Length)
+                    {
+                        _currentLine.Remove(_cursorX, _currentLine.Length - _cursorX);
+                        changed = true;
+                    }
+                }
+                break;
+
+            case Key.U:
+                if (Keyboard.Modifiers == ModifierKeys.Control)
+                {
+                    if (_cursorX > 0)
+                    {
+                        _currentLine.Remove(0, _cursorX);
+                        _cursorX = 0;
+                        changed = true;
+                    }
+                }
+                break;
+
+            case Key.L:
+                if (Keyboard.Modifiers == ModifierKeys.Control)
+                {
+                    ClearTerminal();
+                    changed = true;
+                }
                 break;
 
             case Key.F1: KeyPressed?.Invoke("F1"); break;
@@ -134,66 +231,33 @@ public partial class TerminalControl : UserControl
             case Key.F11: KeyPressed?.Invoke("F11"); break;
             case Key.F12: KeyPressed?.Invoke("F12"); break;
 
-            case Key.C:
-                if (Keyboard.Modifiers == ModifierKeys.Control)
-                {
-                    if (TerminalText.SelectionLength > 0)
-                        Clipboard.SetText(TerminalText.SelectedText);
-                    else
-                        KeyPressed?.Invoke("Ctrl+C");
-                }
-                break;
-
-            case Key.V:
-                if (Keyboard.Modifiers == ModifierKeys.Control)
-                {
-                    if (Clipboard.ContainsText())
-                    {
-                        var text = Clipboard.GetText();
-                        _currentLine.Insert(_cursorX, text);
-                        _cursorX += text.Length;
-                        CommandSent?.Invoke(text);
-                    }
-                }
-                break;
-
-            case Key.A:
-                if (Keyboard.Modifiers == ModifierKeys.Control)
-                {
-                    TerminalText.SelectAll();
-                }
-                else
-                {
-                    goto default;
-                }
-                break;
-
             default:
-                if (Keyboard.Modifiers == ModifierKeys.Control)
+                // Handle Ctrl+key combos
+                if (Keyboard.Modifiers == ModifierKeys.Control && e.Key != Key.None)
                 {
                     var key = e.Key.ToString();
-                    if (key.StartsWith("Key"))
-                        key = key.Substring(3);
+                    if (key.StartsWith("Key")) key = key.Substring(3);
                     KeyPressed?.Invoke($"Ctrl+{key}");
                 }
                 break;
         }
 
-        RenderTerminal();
+        if (changed)
+            UpdateDisplay();
     }
 
-    private void Grid_PreviewTextInput(object sender, TextCompositionEventArgs e)
+    private void InputGrid_PreviewTextInput(object sender, TextCompositionEventArgs e)
     {
         if (e.Text.Length > 0)
         {
             _currentLine.Insert(_cursorX, e.Text);
             _cursorX += e.Text.Length;
-            RenderTerminal();
+            UpdateDisplay();
         }
         e.Handled = true;
     }
 
-    private void ReplaceCurrentLine(string text)
+    private void SetCurrentLine(string text)
     {
         _currentLine.Clear();
         _currentLine.Append(text);
@@ -214,19 +278,19 @@ public partial class TerminalControl : UserControl
             _currentLine.Append(segment);
         }
         _cursorX = _currentLine.Length;
-        RenderTerminal();
+        UpdateDisplay();
     }
 
     public void AppendLine(string text, LineType type = LineType.Output)
     {
         _lines.Add(new TerminalLine { Text = text, Type = type });
-        RenderTerminal();
+        UpdateDisplay();
     }
 
     public void AppendOutputLine(string text)
     {
         _lines.Add(new TerminalLine { Text = text, Type = LineType.Output });
-        RenderTerminal();
+        UpdateDisplay();
     }
 
     public void ClearTerminal()
@@ -234,58 +298,46 @@ public partial class TerminalControl : UserControl
         _lines.Clear();
         _currentLine.Clear();
         _cursorX = 0;
-        RenderTerminal();
+        UpdateDisplay();
     }
 
-    public void SetPrompt(string prompt)
-    {
-        // Prompt is rendered as prefix to current line
-    }
-
-    private void RenderTerminal()
+    private void UpdateDisplay()
     {
         var sb = new StringBuilder();
+
         foreach (var line in _lines)
         {
-            sb.AppendLine(AnsiToPlainText(line.Text));
+            sb.AppendLine(CleanAnsi(line.Text));
         }
-        sb.Append(_currentLine.ToString());
+
+        // Current input line with cursor
+        var inputLine = _prompt + _currentLine.ToString();
+        if (_cursorVisible)
+        {
+            if (_cursorX < inputLine.Length)
+            {
+                sb.Append(inputLine.AsSpan(0, _cursorX));
+                sb.Append('\u2588'); // Block cursor
+                sb.Append(inputLine.AsSpan(_cursorX + 1));
+            }
+            else
+            {
+                sb.Append(inputLine);
+                sb.Append('\u2588');
+            }
+        }
+        else
+        {
+            sb.Append(inputLine);
+        }
 
         TerminalText.Text = sb.ToString();
         TerminalScrollViewer.ScrollToEnd();
     }
 
-    private static string AnsiToPlainText(string text)
+    private static string CleanAnsi(string text)
     {
         return Regex.Replace(text, @"\x1b\[[0-9;]*[a-zA-Z]", "");
-    }
-
-    private void Copy_Click(object sender, RoutedEventArgs e)
-    {
-        if (TerminalText.SelectionLength > 0)
-            Clipboard.SetText(TerminalText.SelectedText);
-    }
-
-    private void Paste_Click(object sender, RoutedEventArgs e)
-    {
-        if (Clipboard.ContainsText())
-        {
-            var text = Clipboard.GetText();
-            _currentLine.Insert(_cursorX, text);
-            _cursorX += text.Length;
-            CommandSent?.Invoke(text);
-            RenderTerminal();
-        }
-    }
-
-    private void SelectAll_Click(object sender, RoutedEventArgs e)
-    {
-        TerminalText.SelectAll();
-    }
-
-    private void Clear_Click(object sender, RoutedEventArgs e)
-    {
-        ClearTerminal();
     }
 }
 
