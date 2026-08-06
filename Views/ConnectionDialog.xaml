@@ -1,0 +1,203 @@
+<Window x:Class="SSHTerminal.Views.ConnectionDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="New Connection"
+        Width="520" Height="580"
+        WindowStartupLocation="CenterOwner"
+        Background="#0A0A12"
+        ResizeMode="NoResize">
+
+    <Window.Resources>
+        <Style x:Key="CyberTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#0D0D1A"/>
+            <Setter Property="Foreground" Value="#E0E0E0"/>
+            <Setter Property="BorderBrush" Value="#1A1A2E"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontFamily" Value="Cascadia Code, Consolas"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="CaretBrush" Value="#00FF88"/>
+        </Style>
+
+        <Style x:Key="CyberLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#00FF88"/>
+            <Setter Property="FontFamily" Value="Cascadia Code, Consolas"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style x:Key="CyberButton" TargetType="Button">
+            <Setter Property="Background" Value="#00FF88"/>
+            <Setter Property="Foreground" Value="#0A0A12"/>
+            <Setter Property="FontFamily" Value="Cascadia Code, Consolas"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#00CC6E"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#00AA5C"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CyberCancelButton" TargetType="Button" BasedOn="{StaticResource CyberButton}">
+            <Setter Property="Background" Value="#1A1A2E"/>
+            <Setter Property="Foreground" Value="#888"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#252540"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CyberComboBox" TargetType="ComboBox">
+            <Setter Property="Background" Value="#0D0D1A"/>
+            <Setter Property="Foreground" Value="#E0E0E0"/>
+            <Setter Property="BorderBrush" Value="#1A1A2E"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontFamily" Value="Cascadia Code, Consolas"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="16"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="16"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="SSH Connection" FontSize="22" FontWeight="Bold"
+                       Foreground="White" FontFamily="Cascadia Code, Consolas"/>
+            <TextBlock Text="Configure your SSH connection" FontSize="12" Foreground="#555"
+                       FontFamily="Cascadia Code, Consolas" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Connection Name -->
+        <StackPanel Grid.Row="2">
+            <TextBlock Text="CONNECTION NAME" Style="{StaticResource CyberLabel}"/>
+            <TextBox x:Name="NameBox" Style="{StaticResource CyberTextBox}"
+                     Text="My Server" MaxLength="50"/>
+        </StackPanel>
+
+        <!-- Host & Port -->
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="1*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="HOST" Style="{StaticResource CyberLabel}"/>
+                <TextBox x:Name="HostBox" Style="{StaticResource CyberTextBox}"
+                         Tag="192.168.1.1"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="PORT" Style="{StaticResource CyberLabel}"/>
+                <TextBox x:Name="PortBox" Style="{StaticResource CyberTextBox}"
+                         Text="22"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Username -->
+        <StackPanel Grid.Row="6">
+            <TextBlock Text="USERNAME" Style="{StaticResource CyberLabel}"/>
+            <TextBox x:Name="UsernameBox" Style="{StaticResource CyberTextBox}"
+                     Text="root"/>
+        </StackPanel>
+
+        <!-- Auth Method -->
+        <StackPanel Grid.Row="8">
+            <TextBlock Text="AUTHENTICATION" Style="{StaticResource CyberLabel}"/>
+            <ComboBox x:Name="AuthMethodBox" Style="{StaticResource CyberComboBox}">
+                <ComboBoxItem Content="Password" IsSelected="True"/>
+                <ComboBoxItem Content="Private Key"/>
+                <ComboBoxItem Content="Both"/>
+            </ComboBox>
+        </StackPanel>
+
+        <!-- Password -->
+        <StackPanel x:Name="PasswordPanel" Grid.Row="10">
+            <TextBlock Text="PASSWORD" Style="{StaticResource CyberLabel}"/>
+            <PasswordBox x:Name="PasswordBox"
+                         Background="#0D0D1A" Foreground="#E0E0E0"
+                         BorderBrush="#1A1A2E" BorderThickness="1"
+                         Padding="10,8" FontSize="13"/>
+        </StackPanel>
+
+        <!-- Key File -->
+        <StackPanel x:Name="KeyFilePanel" Grid.Row="12" Visibility="Collapsed">
+            <TextBlock Text="PRIVATE KEY FILE" Style="{StaticResource CyberLabel}"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="KeyFileBox" Style="{StaticResource CyberTextBox}"
+                         IsReadOnly="True"/>
+                <Button Grid.Column="2" Content="Browse..."
+                        Style="{StaticResource CyberButton}"
+                        Click="BrowseKeyFile_Click"
+                        Padding="12,8"/>
+            </Grid>
+        </StackPanel>
+
+        <!-- Buttons -->
+        <StackPanel Grid.Row="15" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancel"
+                    Style="{StaticResource CyberCancelButton}"
+                    Click="Cancel_Click"
+                    Margin="0,0,12,0"/>
+            <Button Content="Test &amp; Save"
+                    Style="{StaticResource CyberButton}"
+                    Click="Save_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>
